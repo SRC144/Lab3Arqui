@@ -137,29 +137,29 @@ El estado de cada remesa regula de forma estricta qué operaciones se permiten ej
 
 ### Diagrama de Estados
 
-Este diagrama de estados utiliza sintaxis nativa de **Mermaid.js**. GitHub lo renderizará automáticamente como un flujo visual al subir tu archivo `.md`:
+Este diagrama de estados utiliza sintaxis nativa de **Mermaid.js**. Al subir tu archivo `.md` a GitHub, se renderizará automáticamente como un flujo visual claro y directo con etiquetas de transición simplificadas:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> CREATED : Creación de orden
+    [*] --> CREATED : Crear
     
-    CREATED --> PENDING_PAYMENT : Cotización aceptada
-    CREATED --> CANCELLED : Cancelación por usuario
+    CREATED --> PENDING_PAYMENT : Confirmar
+    CREATED --> CANCELLED : Cancelar
     
-    PENDING_PAYMENT --> PAID : Pago confirmado (digital / tienda)
-    PENDING_PAYMENT --> EXPIRED : Tiempo límite de pago superado
-    PENDING_PAYMENT --> CANCELLED : Anulación de orden
+    PENDING_PAYMENT --> PAID : Pagar
+    PENDING_PAYMENT --> EXPIRED : Expirar
+    PENDING_PAYMENT --> CANCELLED : Cancelar
     
-    PAID --> AVAILABLE : Fondos confirmados y autorizados por Finanzas
-    PAID --> CANCELLED : Reembolso/Reclamación aprobada
+    PAID --> AVAILABLE : Liberar
+    PAID --> CANCELLED : Cancelar
     
-    AVAILABLE --> PICKED_UP : Efectivo entregado en tienda por cajero
-    AVAILABLE --> CANCELLED : Cancelación y reembolso excepcional
+    AVAILABLE --> PICKED_UP : Cobrar
+    AVAILABLE --> CANCELLED : Cancelar
     
-    PICKED_UP --> [*] : Cierre del ciclo de vida
+    PICKED_UP --> [*]
 Reglas de Transiciones de Estado
-CREATED: La remesa se genera cuando el usuario cotiza montos y tasas. Solo puede pasar a PENDING_PAYMENT (si el usuario avanza) o a CANCELLED (si descarta la cotización).
-PENDING_PAYMENT: La orden queda en espera de pago. Si la pasarela confirma el cobro digital o el cajero procesa el pago físico en tienda, transiciona inmediatamente a PAID. Si el tiempo de expiración expira sin registrar pago, pasa a EXPIRED.
-PAID: El remitente ya pagó, pero el dinero se encuentra retenido internamente hasta validar la liquidez diaria. Si existe un reclamo inmediato o error administrativo, pasa a CANCELLED para devolver los fondos.
-AVAILABLE: Finanzas libera el cobro. El beneficiario puede acercarse a cualquier tienda SendIt habilitada. El estado solo puede cambiar a PICKED_UP tras la entrega del efectivo, o volver a CANCELLED si se solicita una devolución oficial antes del cobro.
-PICKED_UP: El cajero entrega el dinero. Esta transición se ejecuta de forma atómica en base de datos. Una vez guardado el estado PICKED_UP, es un estado terminal y la remesa queda bloqueada para evitar cualquier reintento de cobro.
+CREATED: Estado inicial tras cotizar. Transiciona a PENDING_PAYMENT (confirmar) o CANCELLED (descartar).
+PENDING_PAYMENT: En espera del pago del cliente. Transiciona a PAID (pago confirmado) o EXPIRED (tiempo límite superado).
+PAID: Pago del remitente recibido por SendIt. Transiciona a AVAILABLE (fondos validados por finanzas) o CANCELLED (reembolso preventivo).
+AVAILABLE: Fondos listos para retiro físico. Transiciona a PICKED_UP (efectivo entregado en tienda) o CANCELLED (devolución excepcional).
+PICKED_UP: Estado terminal definitivo. El efectivo fue entregado al beneficiario en tienda física. Queda bloqueado contra cualquier modificación.

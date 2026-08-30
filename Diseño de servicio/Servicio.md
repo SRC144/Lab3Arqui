@@ -1,9 +1,5 @@
 ﻿# D — Diseño del Servicio SendIt
 
-Este documento define la estructura lógica, la estrategia de persistencia y el diseño de la API para el sistema de remesas **SendIt**. El objetivo es establecer un diseño desacoplado que facilite el desarrollo, garantice la consistencia del dinero real y soporte la concurrencia definida en las estimaciones.
-
----
-
 ## 1. Patrón de Arquitectura: Monolito Modular de 3 Capas (3-Tier)
 
 Para SendIt implementamos un patrón **3-Tier** estructurado bajo un enfoque de **Monolito Modular**. 
@@ -27,6 +23,7 @@ Para SendIt implementamos un patrón **3-Tier** estructurado bajo un enfoque de 
   ├── PostgreSQL (Datos transaccionales, auditoría y libro contable)
   ├── Amazon S3 (Almacenamiento de archivos binarios e imágenes KYC)
   └── Redis (Caché en memoria para tasas FX y configuraciones)
+  ```
 
 ## 2. Estrategia de Persistencia de Datos
 

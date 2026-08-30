@@ -216,14 +216,3 @@ Consolidando los resultados obtenidos de la Fase E de SendIt:
 | **Almacenamiento Físico Consolidado** | - | **$20 \text{ a } 25\text{ TB}$** (Réplicas + Backups) |
 | **Ancho de Banda de Entrada (Ingress)** | $0.3\text{ MB/s}$ | **$2\text{ MB/s}$** |
 | **Ancho de Banda de Salida (Egress)** | $0.8\text{ MB/s}$ | **$5\text{ MB/s}$** |
-
-### 📌 Decisión Arquitectónica Clave: Consistencia vs. Escalabilidad Brutal
-
-El análisis matemático de la carga revela una conclusión valiosa: **SendIt no enfrenta un problema de volumen masivo de datos crudos o tráfico web** (un volumen de $400\text{ RPS}$ y $5$ transacciones por segundo en pico es sumamente moderado y fácil de procesar por plataformas modernas).
-
-La verdadera dificultad arquitectónica reside en que **cada una de estas transacciones representa flujo de dinero real**. Por lo tanto, los esfuerzos del diseño de software deben priorizar estrictamente:
-
-1.  **Consistencia fuerte e Inmediatez** en la base de datos relacional para evitar transacciones duplicadas o el doble cobro de remesas.
-2.  **Mecanismos de Idempotencia rigurosos** para asegurar que fallas de red entre la app móvil y el servidor no dupliquen transacciones financieras de envío o pago.
-3.  **Auditoría y Trazabilidad inalterable (Audit Trail)** en cada estado del ciclo de vida de la remesa.
-4.  **Aislamiento de documentos KYC** en almacenamiento de objetos (Object Storage) para evitar la degradación del rendimiento de las consultas transaccionales de base de datos SQL relacional.
