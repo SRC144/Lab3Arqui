@@ -10,18 +10,23 @@ Para SendIt implementamos un patrón **3-Tier** estructurado bajo un enfoque de 
 
 ### Capas del Sistema
 
-┌────────────────────────────────────────────────────────┐ │                      PRESENTACIÓN                      │ │   (App Móvil [React Native] / Web App / App Tiendas)   │ └───────────────────────────┬────────────────────────────┘ │ (HTTPS / REST) ▼ ┌────────────────────────────────────────────────────────┐ │                        NEGOCIO                         │ │     (Backend API única - Lógica de Remesas/KYC)        │ └───────────────────────────┬────────────────────────────┘ │ (SQL / Driver / TCP) ▼ ┌────────────────────────────────────────────────────────┐ │                         DATOS                          │ │     (PostgreSQL Transaccional / S3 / Cache Redis)      │ └────────────────────────────────────────────────────────┘
-
-*   **Capa de Presentación (Frontend):** Clientes desacoplados para los distintos perfiles de usuario. La aplicación móvil y web para remitentes/beneficiarios, la aplicación de escritorio para cajeros/supervisores en tiendas físicas, y el portal administrativo para el equipo de finanzas.
-*   **Capa de Aplicación/Negocio (Backend):** Contiene la lógica del sistema (creación de remesas, flujos KYC, cálculo de comisiones, conciliaciones). Se organiza internamente de forma **modular**. Cada dominio (Usuarios, Remesas, Pagos, Notificaciones) está aislado en su propio módulo de código con límites claros, evitando el acoplamiento cruzado de base de datos.
-*   **Capa de Datos (Persistencia):** Almacenamiento centralizado pero segregado físicamente según el tipo y uso de los datos.
-
-### ¿Por qué Monolito Modular en lugar de Microservicios?
-1.  **Complejidad Operativa Reducida:** Con un equipo de ingeniería inicial pequeño y un volumen de carga estimado en pico de **400 RPS**, montar microservicios generaría un sobrecosto de infraestructura, latencia de red y problemas de consistencia eventual difíciles de manejar para transacciones financieras.
-2.  **Consistencia de Datos:** Un monolito permite manejar transacciones ACID locales en la base de datos relacional para operaciones críticas como el pago y retiro de dinero, evitando problemas de transacciones distribuidas (Sagas, compensaciones).
-3.  **Facilidad de Migración:** Al estructurar el código en módulos independientes desde el día uno, si en el futuro el módulo de remesas o el de notificaciones necesita escalar de forma independiente, se podrá extraer a un microservicio sin reescribir todo el backend.
-
----
+```text
+[ CAPA DE PRESENTACIÓN ]
+  ├── App Móvil (React Native)
+  ├── Web App (React)
+  └── Aplicación de Tienda (Cajeros y Supervisores)
+           │
+           ▼ Protocolo de Comunicación: HTTPS / REST (JSON)
+           
+[ CAPA DE NEGOCIO (Backend) ]
+  └── API Monolítica Modular (Usuarios, KYC, Remesas, Pagos, Notificaciones)
+           │
+           ▼ Protocolo de Comunicación: Driver SQL / TCP / API S3
+           
+[ CAPA DE DATOS (Persistencia) ]
+  ├── PostgreSQL (Datos transaccionales, auditoría y libro contable)
+  ├── Amazon S3 (Almacenamiento de archivos binarios e imágenes KYC)
+  └── Redis (Caché en memoria para tasas FX y configuraciones)
 
 ## 2. Estrategia de Persistencia de Datos
 
